@@ -2,6 +2,7 @@ import { defineCatalog } from "@json-render/core";
 import { schema } from "@json-render/react/schema";
 import { z } from "zod";
 
+// The catalog is the complete list of UI building blocks the agent experience may use.
 export const campusCatalog = defineCatalog(schema, {
   components: {
     Card: {
@@ -11,15 +12,6 @@ export const campusCatalog = defineCatalog(schema, {
       }),
       slots: ["default"],
       description: "The outer container for one complete campus plan.",
-    },
-    Stack: {
-      props: z.object({ gap: z.enum(["sm", "md", "lg"]) }),
-      slots: ["default"],
-      description: "Groups related elements vertically with consistent spacing.",
-    },
-    Heading: {
-      props: z.object({ text: z.string(), level: z.enum(["h2", "h3"]) }),
-      description: "A section heading. Do not use it for paragraph text.",
     },
     Text: {
       props: z.object({ text: z.string(), muted: z.boolean() }),
@@ -33,14 +25,6 @@ export const campusCatalog = defineCatalog(schema, {
         costKsh: z.number().nonnegative(),
       }),
       description: "One scheduled stop in the student's plan.",
-    },
-    BudgetMeter: {
-      props: z.object({
-        spentKsh: z.number().nonnegative(),
-        budgetKsh: z.number().positive(),
-        remainingKsh: z.number().nonnegative(),
-      }),
-      description: "Shows how much of the student's budget the plan uses.",
     },
     Button: {
       props: z.object({

@@ -1,7 +1,13 @@
 {
   "node_version": "24",
   "graphs": {
-    "echo": "./src/echo-graph.ts:graph"
+    "echo": "./src/echo-graph.ts:graph",
+    "campus-sidekick": "./src/campus-sidekick-graph.ts:graph"
+  },
+  "http": {
+    "cors": {
+      "allow_origins": ["http://localhost:3000", "http://127.0.0.1:3000"]
+    }
   },
   "env": ".env"
 }

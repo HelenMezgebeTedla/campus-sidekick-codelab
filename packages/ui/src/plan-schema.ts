@@ -12,7 +12,8 @@ export const campusPlanSchema = z.object({
   title: z.string().describe("A lively title for the plan"),
   summary: z.string().describe("A short conversational explanation of why this plan fits"),
   tone: z.enum(["focus", "balanced", "social"]),
-  budgetKsh: z.number().positive(),
+  // `.min(1)` stays compatible with Gemini's supported JSON Schema keywords.
+  budgetKsh: z.number().min(1),
   totalCostKsh: z.number().nonnegative(),
   remainingKsh: z.number().nonnegative(),
   schedule: z.array(planItemSchema).min(1).max(6),
