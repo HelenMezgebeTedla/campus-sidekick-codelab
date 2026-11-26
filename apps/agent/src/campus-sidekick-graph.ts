@@ -1,6 +1,17 @@
-import { SystemMessage } from "@langchain/core/messages";
+
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { ChatGoogle } from "@langchain/google/node";
-import { END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
+import {
+  END,
+  MessagesValue,
+  START,
+  StateGraph,
+  StateSchema,
+} from "@langchain/langgraph";
+import { ToolNode, toolsCondition } from "@langchain/langgraph/prebuilt";
+import { campusPlanSchema } from "@campus-sidekick/ui";
+import { z } from "zod";
+import { campusTools } from "./campus-tools";
 
 const apiKey = process.env.GOOGLE_API_KEY;
 
@@ -20,19 +31,85 @@ Help students combine study, food, and fun without exceeding their stated money 
 Never invent a venue or price. When local information is needed, use the supplied tools.
 Show costs in KSh and finish with a clear total.`;
 
-async function callModel(state: typeof MessagesAnnotation.State) {
-  // TODO 5: Bind campusTools to the model and invoke that tool-aware model here.
-  const response = await model.invoke([new SystemMessage(systemPrompt), ...state.messages]);
-  return { messages: [response] };
+const CampusState = new StateSchema({
+  messages: MessagesValue,
+  ui: campusPlanSchema.nullable().default(null),
+});
+
+const CampusInput = z.object({
+  messages: z.array(z.any()),
+});
+
+const modelWithTools = model.bindTools(campusTools);
+const structuredModel = model.withStructuredOutput(campusPlanSchema);
+
+async function callModel(state: typeof CampusState.State) {
+  const response = await modelWithTools.invoke([
+    new SystemMessage(systemPrompt),
+    ...state.messages,
+  ]);
+
+  return {
+    messages: [response],
+  };
 }
 
-/**
- * This first version is only START -> agent -> END. It can talk, but it cannot complete a tool
- * call. In the codelab, students add a ToolNode and conditional edges to create the agent loop.
- */
-export const graph = new StateGraph(MessagesAnnotation)
+const toolNode = new ToolNode(campusTools);
+
+function routeAfterAgent(state: typeof CampusState.State) {
+  return toolsCondition(state) === "tools" ? "tools" : "present";
+}
+
+async function presentPlan(state: typeof CampusState.State) {
+  const presentationPrompt = `You are the presentation layer for Campus Sidekick.
+
+Create a CampusPlan from the student's request and the trusted tool results in the conversation.
+
+Rules:
+- Use only venues, activities, food options, descriptions, and prices found in the conversation.
+- Never invent a venue or price.
+- Use the student's stated budget for budgetKsh.
+- totalCostKsh must equal the sum of all schedule item costs.
+- remainingKsh must equal budgetKsh minus totalCostKsh.
+- Keep the plan within the student's budget.
+- Use KSh for costs.
+- Create a useful title and short summary.
+- Include at least one useful follow-up action.
+- Keep the schedule practical and easy for a student to understand.`;
+
+  const conversation = [...state.messages];
+
+  while (conversation.length > 0) {
+    const lastMessage = conversation[conversation.length - 1];
+
+    if (!lastMessage || lastMessage.type !== "ai") {
+      break;
+    }
+
+    conversation.pop();
+  }
+
+  const plan = await structuredModel.invoke([
+    new SystemMessage(presentationPrompt),
+    ...conversation,
+    new HumanMessage(
+      "Now create the final CampusPlan using the student's request and the trusted tool results above.",
+    ),
+  ]);
+
+  return {
+    ui: plan,
+  };
+}
+
+export const graph = new StateGraph(CampusState, {
+  input: CampusInput,
+})
   .addNode("agent", callModel)
+  .addNode("tools", toolNode)
+  .addNode("present", presentPlan)
   .addEdge(START, "agent")
-  // TODO 6: Replace this fixed edge with conditional tool routing.
-  .addEdge("agent", END)
+  .addConditionalEdges("agent", routeAfterAgent)
+  .addEdge("tools", "agent")
+  .addEdge("present", END)
   .compile();

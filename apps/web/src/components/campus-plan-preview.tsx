@@ -10,7 +10,6 @@ export function CampusPlanPreview() {
     <CampusPlanRenderer
       spec={spec}
       onAction={(name, params) => {
-        // In the first UI checkpoint, actions are visible in the console. Later they go to Skein.
         console.info("json-render action", name, params);
       }}
     />

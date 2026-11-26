@@ -3,7 +3,8 @@ import type { CampusPlan } from "./plan-schema";
 export const samplePlan: CampusPlan = {
   responseId: "sample-balanced-saturday",
   title: "A focused Saturday with room for fun",
-  summary: "Study first, recharge with friends, and finish with an affordable meal.",
+  summary:
+    "Study first, recharge with friends, and finish with an affordable meal.",
   tone: "balanced",
   budgetKsh: 800,
   totalCostKsh: 380,
@@ -29,7 +30,13 @@ export const samplePlan: CampusPlan = {
     },
   ],
   followUps: [
-    { label: "Make it cheaper", prompt: "Make this plan cheaper but keep two hours of study." },
-    { label: "More social", prompt: "Give me a more social version within the same budget." },
+    {
+      label: "Make it cheaper",
+      prompt: "Make this plan cheaper but keep two hours of study.",
+    },
+    {
+      label: "More social",
+      prompt: "Give me a more social version within the same budget.",
+    },
   ],
 };
