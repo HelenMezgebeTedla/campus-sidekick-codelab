@@ -4,8 +4,8 @@ Build an AI agent that helps a student plan an affordable afternoon in Nairobi.
 
 This is a two-part codelab:
 
-1. **Part 1 — Build the brain:** LangGraph, tools, state, routing, and Skein-JS.
-2. **Part 2 — Build the experience:** Next.js, structured output, json-render, and A2UI ideas.
+1. **Part 1 - Build the brain:** LangGraph, tools, state, routing, and Skein-JS.
+2. **Part 2 - Build the experience:** Next.js, structured output, json-render, and A2UI ideas.
 
 In Part 1, your finished agent should be able to respond to a request like this:
 
@@ -26,7 +26,7 @@ By the end of Part 1, you should be able to explain:
 - How the `agent → tools → agent` loop works.
 - What Skein-JS provides around a normal LangGraph graph.
 
-Estimated time: **2–3 hours**.
+Estimated time: **2-3 hours**.
 
 ## Lesson 1 primer: think in graphs
 
